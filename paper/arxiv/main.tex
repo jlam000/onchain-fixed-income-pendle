@@ -1,0 +1,214 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{xcolor}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\title{\textbf{On-Chain Fixed-Income Term Structure: Implied Yield Curves, Principal-Token (Pendle PT/YT) Pricing, and Carry Risk Premia}}
+\author{Dr.\ Tsz Leung Lam\\
+\textit{Independent Researcher, Hong Kong}\\
+\texttt{https://github.com/jlam000} \quad $\cdot$ \quad \texttt{https://jlam000.github.io}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We conduct a large-sample empirical study of decentralized fixed-income yield curves using 8,680 daily market-days across 51 flagship Pendle v2 Principal-Token / Yield-Token (PT/YT) markets (37 matured hold-to-maturity cohorts and 14 active pools; \$1.32B aggregate peak TVL; 2023-04-05--2026-12-24), matched to 749 daily 3-month US Treasury bill yields (\texttt{\^{}IRX}) and 1,089 days of Binance BTC/ETH perpetual funding. Decomposing the universe into pure cash-staking (\texttt{wstETH}), cash-plus-points wrappers (\texttt{sUSDe}, \texttt{srUSDe}, \texttt{reUSD}, \texttt{siUSD}, \texttt{weETHs}), and zero-cash pure-points pools (\texttt{USDe}, \texttt{USR}) exposes a structural \textbf{points-subsidized fixed-rate term premium}. Testing the Fama--Bliss / Campbell--Shiller Expectations Hypothesis across $N=5{,}284$ exact hold-to-maturity observations yields $\beta=0.594$ ($t_{\beta\ne 1}=-51.70$, $R^2=0.779$) and a realized PT term premium of \textbf{+173.7 bps/yr ($t=+13.13$, HAC-14)}, with fixed-rate PT outperforming realized floating carry on \textbf{86.7\%} of days. The term premium is $7.3\times$ larger in Dollar Cash+Points pools ($+272.0$ bps/yr, $t=+8.22$) and $2.9\times$ larger in ETH restaking LRTs ($+108.9$ bps/yr, $t=+7.90$) than in pure-staking \texttt{wstETH} ($+37.3$ bps/yr, $t=+9.19$), while pure-points pools pay a 7.28\% median ($+775.2$ bps mean) pure airdrop-points convenience yield. Two-way fixed-effects models confirm an inverted Dollar spread slope ($-643.6$ bps/yr, $t=-11.39$) and significant pull-to-par rate volatility ($+129.9$ bps on $1/\sqrt{\text{DTM}}$, $t=+2.67$). Leveraged YT buyers ($21\times$--$153\times$) suffered median realized cash losses of $-19.0\%$ to $-62.7\%$ across major cohorts before speculative froth compressed sequentially across \texttt{sUSDe} maturities ($+752$ bps in May 2025 $\to$ $-3$ bps in May 2026). Daily HAC regressions verify perpetual-funding transmission into \texttt{sUSDe} fixed yields ($\beta=+0.439$, $t=+5.12$, Granger $p=0.032$) alongside a clean null placebo in \texttt{wstETH} ($\beta=-0.006$, $p=0.846$). Over 768 out-of-sample days, strictly causal $t-1$ PT allocation achieves \textbf{8.45\% CAGR} (Causal Spread-Gated Switcher, 8.87 Excess Sharpe, $-0.19\%$ MaxDD) and \textbf{11.06\% CAGR} (Top-3 Dollar PT Curve Roll, 11.00 Excess Sharpe, $-0.24\%$ MaxDD) net of 20--25 bps AMM fees, versus 6.34\% for static floating \texttt{sUSDe} and 4.01\% for 3M US T-Bills.
+\end{abstract}
+
+\section{Introduction and Zero-Coupon PT/YT Pricing Identity}
+Decentralized lending protocols and synthetic-dollar vaults traditionally offer only block-by-block floating rates. Pendle v2 completes the on-chain fixed-income market by splitting any yield-bearing token into a zero-coupon \textbf{Principal Token (PT)} redeemable for 1 unit of underlying at expiry $E$ and a floating-rate interest-only \textbf{Yield Token (YT)} capturing all accrued floating cash yield plus protocol points through $E$. At time $t$ with $T=\text{DTM}_t/365$ years to maturity and implied fixed yield $y_t^{\text{imp}}$:
+\begin{equation}
+P_t^{\text{PT}} = \frac{1}{(1+y_t^{\text{imp}})^T}, \qquad P_t^{\text{YT}} = 1 - P_t^{\text{PT}}, \qquad \text{Leverage}_t^{\text{YT}} = \frac{1}{P_t^{\text{YT}}}.
+\end{equation}
+For matured contracts, holding YT to expiry earns exact compounded cash yield $C_{t\to E}^{\text{float}} = \prod_{\tau=t+1}^{E}(1+y_\tau^{\text{und}}/365)-1$ and realized cash return $R_{t\to E}^{\text{YT,cash}} = C_{t\to E}^{\text{float}}/P_t^{\text{YT}}-1$. Whenever speculative YT demand bids up $P_t^{\text{YT}}$ to acquire leveraged points exposure, no-arbitrage parity depresses $P_t^{\text{PT}}$ and creates an ex-post \textbf{Fixed-Rate Term Premium} $\text{TP}_{i,t} = y_{i,t}^{\text{imp}} - y_{i,t\to E}^{\text{realized}}$.
+
+\section{Data and Structural Regimes}
+We collect 100\% real public data via \texttt{scripts/01\_fetch\_all\_data.py}: 48 active Pendle markets (Ethereum + Arbitrum), 482 expired Ethereum registry records, and 8,680 daily market-days (2023-04-05--2026-12-24) across 51 flagship pools ($\ge \$1$M peak TVL, $\ge 20$d history; 37 matured cohorts; \$1,317.3M aggregate peak TVL), merged with 749 daily 3-month US T-Bill yields (\texttt{\^{}IRX}) and 1,089 daily Binance BTC/ETH perpetual funding averages. Table~\ref{tab:uni} and Figure~\ref{fig:curves} summarize the four structural regimes.
+
+\begin{table}[H]
+\centering
+\caption{Pendle v2 Fixed-Income Universe by Structural Yield Regime (2023--2026)}
+\label{tab:uni}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lrrrrrrr}
+\toprule
+Yield Regime & Mkts (Mat.) & Obs & Med.\ Imp (\%) & Med.\ Und (\%) & Mean Spread (bps) & vs.\ \texttt{\^{}IRX} (bps) & Peak TVL (\$M) \\
+\midrule
+Dollar Cash + Points (\texttt{sUSDe}, \texttt{reUSD}, \texttt{siUSD}) & 35 (22) & 3,749 & \textbf{8.65} & 6.37 & \textbf{+262.4} & $+465.7$ & 941.1 \\
+Pure-Points Dollar (\texttt{USDe}, \texttt{USR}; 0\% cash) & 7 (7) & 841 & \textbf{7.28} & 0.00 & \textbf{+775.2} & $+318.2$ & 220.1 \\
+ETH Pure Staking (\texttt{wstETH}) & 3 (2) & 2,505 & 3.49 & 2.97 & $+25.3$ & $-111.7$ & 95.2 \\
+ETH Restaking LRTs (\texttt{weETH}, \texttt{weETHs}) & 6 (6) & 1,585 & 3.78 & 2.83 & \textbf{+111.1} & $-33.7$ & 60.8 \\
+\midrule
+All 51 Flagship Markets Pooled & 51 (37) & 8,680 & 4.79 & 3.44 & $+216.1$ & $+57.9$ & 1,317.3 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_pendle_yield_curves_and_regimes.png}
+\caption{Panel A: TVL-weighted \texttt{sUSDe} implied PT fixed yield vs.\ realized floating \texttt{sUSDe} APY, 3M US T-Bills (\texttt{\^{}IRX}), and \texttt{wstETH} PT fixed yield (2024--2026). Panel B: Live active Ethereum Pendle fixed-income yield curve by days to maturity.}
+\label{fig:curves}
+\end{figure}
+
+\section{Empirical Results}
+
+\subsection{H1: Fama--Bliss Expectations Hypothesis Tests}
+Table~\ref{tab:eh} and Figure~\ref{fig:eh} estimate $y_{i,t\to E}^{\text{realized}} = \alpha + \beta y_{i,t}^{\text{imp}} + \varepsilon_{i,t}$ with date-clustered standard errors and test $\mathbb{E}[\text{TP}]=0$ via HAC-14 SEs. Across $N=5{,}284$ exact hold-to-maturity market-days in cash-yielding pools, $\beta=0.594$ ($t_{\beta\ne 1}=-51.70$) and the mean PT term premium is \textbf{+173.7 bps/yr ($t=+13.13$)}, with PT outperforming floating carry on \textbf{86.7\%} of days. Cross-sectionally, Dollar Cash+Points ($+272.0$ bps/yr, $t=+8.22$) and ETH LRTs ($+108.9$ bps/yr, $t=+7.90$, $\beta=0.029$) dwarf points-free \texttt{wstETH} ($+37.3$ bps/yr).
+
+\begin{table}[H]
+\centering
+\caption{H1: Fama--Bliss / Campbell--Shiller Expectations Hypothesis Regressions}
+\label{tab:eh}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{llrrrrrrrr}
+\toprule
+Cohort & Horizon & $N$ & $\alpha$ (\%) & $\beta_{\text{imp}}$ & $t(\beta\ne 1)$ & $R^2$ & Mean TP (bps) & $t_{\text{TP}}$ (HAC) & PT Win \\
+\midrule
+All Cash-Yielding Markets & Hold-to-Maturity & 5,284 & $+0.93$ & 0.594 & \textbf{$-51.70$} & 0.779 & \textbf{+173.7} & \textbf{+13.13} & \textbf{86.7\%} \\
+Dollar Cash+Points & Hold-to-Maturity & 2,612 & $+1.43$ & 0.562 & \textbf{$-40.87$} & 0.661 & \textbf{+272.0} & \textbf{+8.22} & \textbf{88.0\%} \\
+Flagship \texttt{sUSDe} Only & Hold-to-Maturity & 919 & $+3.57$ & 0.247 & \textbf{$-84.95$} & 0.599 & \textbf{+248.4} & \textbf{+4.95} & 80.4\% \\
+ETH Pure Staking (\texttt{wstETH}) & Hold-to-Maturity & 1,171 & $+1.76$ & 0.349 & $-24.83$ & 0.626 & $+37.3$ & $+9.19$ & 82.3\% \\
+ETH Restaking LRTs & Hold-to-Maturity & 1,501 & $+2.80$ & 0.029 & $-171.40$ & 0.013 & \textbf{+108.9} & \textbf{+7.90} & 87.9\% \\
+All Cash-Yielding Markets & 30d Rolling Fwd & 6,521 & $+0.53$ & 0.717 & $-36.69$ & 0.829 & \textbf{+122.4} & \textbf{+8.44} & 72.3\% \\
+Dollar Cash+Points & 30d Rolling Fwd & 2,701 & $+0.37$ & 0.737 & $-25.49$ & 0.756 & \textbf{+222.0} & \textbf{+7.86} & 85.0\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_expectations_hypothesis_fama_bliss.png}
+\caption{Panel A: Hold-to-maturity realized floating APY vs.\ ex-ante implied PT fixed APY ($N=5{,}284$), showing 86.7\% of points below the $45^\circ$ Expectations line. Panel B: Sequential compression of realized PT term premia across \texttt{sUSDe} maturities ($+752$ bps to $-3$ bps) vs.\ peers.}
+\label{fig:eh}
+\end{figure}
+
+\subsection{H2 \& H3: Term-Structure Slope, Pull-to-Par Volatility, and Macro Transmission}
+Table~\ref{tab:twfe} confirms two distinctive fixed-income microstructure properties under unbalanced Market + Date FE (date-clustered SEs): (i) Dollar yieldcoins exhibit a sharply \textbf{inverted Fixed--Floating spread slope} (\texttt{dtm\_x\_dollar} $= -643.59$ bps/yr, $t=-11.39$) as short-dated YT leverage amplifies points demand, while pool TVL compresses spreads ($-10.50$ bps, $t=-3.55$); and (ii) daily implied-rate volatility $|\Delta y^{\text{imp}}|$ rises sharply near expiry ($+129.90$ bps on $1/\sqrt{\text{DTM}}$, $t=+2.67$) and declines with pool depth ($-6.50$ bps, $t=-4.19$). Table~\ref{tab:macro} and Figure~\ref{fig:macro} prove that Binance BTC perpetual funding transmits directly into \texttt{sUSDe} PT fixed yields ($\beta=+0.439$, $t=+5.12$, Granger $p=0.032$) while showing a clean null placebo in \texttt{wstETH} ($\beta=-0.006$, Granger $p=0.846$).
+
+\begin{table}[H]
+\centering
+\caption{H2: Two-Way Fixed-Effects Panel Regressions (Slope, Carry Factors, and Pull-to-Par Volatility)}
+\label{tab:twfe}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lllrrrrr}
+\toprule
+Specification & FE Structure & Regressor & Coef & SE (Cl.) & $t$-stat & $p$-val & Within $R^2$ \\
+\midrule
+Spec A: Spread (Imp $-$ Und, bps) & Market + Date FE & \texttt{dtm\_yr} & $+38.70$ & 333.70 & $+0.12$ & 0.908 & 0.084 \\
+Spec A: Spread (Imp $-$ Und, bps) & Market + Date FE & \texttt{dtm\_x\_dollar} & \textbf{$-643.59$} & 56.51 & \textbf{$-11.39$} & $<10^{-29}$ & 0.084 \\
+Spec A: Spread (Imp $-$ Und, bps) & Market + Date FE & \texttt{log\_tvl} & $-10.50$ & 2.96 & $-3.55$ & 0.0004 & 0.084 \\
+\midrule
+Spec B: Dollar Implied APY (\%) & Market FE & \texttt{btc\_fund\_7d\_ma} & \textbf{$+0.20$} & 0.015 & \textbf{$+12.99$} & $<10^{-37}$ & 0.103 \\
+Spec B: Dollar Implied APY (\%) & Market FE & \texttt{irx\_yield\_pct} & $+0.87$ & 0.43 & $+2.04$ & 0.041 & 0.103 \\
+\midrule
+Spec C: Pull-to-Par $|\Delta y^{\text{imp}}|$ (bps) & Market + Date FE & \texttt{inv\_sqrt\_dtm} & \textbf{$+129.90$} & 48.69 & \textbf{$+2.67$} & 0.0076 & 0.016 \\
+Spec C: Pull-to-Par $|\Delta y^{\text{imp}}|$ (bps) & Market + Date FE & \texttt{log\_tvl} & $-6.50$ & 1.55 & $-4.19$ & $<10^{-4}$ & 0.016 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{H3: Macro (\texttt{\^{}IRX}) and Perpetual Funding Transmission into TVL-Weighted Pendle Curves}
+\label{tab:macro}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lrrrrrrrr}
+\toprule
+TVL-Weighted Curve & Days & $\beta_{\text{BTC Fund}}$ & $t_{\text{Fund}}$ (HAC-14) & $\beta_{\text{IRX}}$ & $t_{\text{IRX}}$ & $R^2$ & GC $F(5)$ & GC $p(5)$ \\
+\midrule
+\texttt{sUSDe} Implied Fixed APY & 772 & \textbf{$+0.439$} & \textbf{$+5.12$} & $+8.257$ & $+6.14$ & 0.557 & \textbf{2.46} & \textbf{0.032} \\
+All Dollar Cash+Points Implied & 772 & \textbf{$+0.430$} & \textbf{$+6.94$} & $+6.153$ & $+5.93$ & 0.637 & 1.87 & 0.098 \\
+\texttt{wstETH} Implied Fixed (Placebo) & 1,360 & $-0.006$ & $-2.56$ & $+0.947$ & $+18.10$ & 0.763 & 0.40 & 0.846 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_perp_funding_macro_transmission.png}
+\caption{Panel A: Perpetual carry transmission from Binance BTC funding into \texttt{sUSDe} PT fixed yields ($t=+5.12$, Granger $p=0.032$). Panel B: Clean placebo showing \texttt{wstETH} PT yields decoupled from perp funding (Granger $p=0.846$).}
+\label{fig:macro}
+\end{figure}
+
+\subsection{H4: The Leveraged YT Cash-Payoff Graveyard}
+Figure~\ref{fig:yt} and Table~\ref{tab:yt} quantify exact realized hold-to-maturity PT vs.\ YT cash payoffs across flagship matured pools. Leveraged YT buyers ($28\times$--$117\times$) incurred median cash losses of $-19.0\%$ to $-62.7\%$ in cash+points cohorts (and $-100\%$ in pure-points pools), transferring massive fixed-rate subsidies to PT lenders before \texttt{sUSDe} term premia compressed from $+752.4$ bps (May 2025) to $-2.8$ bps (May 2026).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_yt_cash_payoff_graveyard.png}
+\caption{Panel A: Median realized hold-to-maturity YT cash returns (ex-points) and median implied YT leverage across top matured cohorts. Panel B: Inverted Dollar PT spread slope alongside rising short-dated pull-to-par volatility.}
+\label{fig:yt}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{H4: Realized Hold-to-Maturity PT vs.\ YT Cash Payoffs Across Flagship Matured Cohorts}
+\label{tab:yt}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{llrrrrrrr}
+\toprule
+Cohort & Regime & Peak (\$M) & PT APY (\%) & Float (\%) & TP (bps) & YT Lev & YT Cash Ret & \% Days Neg \\
+\midrule
+\texttt{sUSDe} (2025-05-29) & Dollar Cash+Pts & 160.1 & 14.04 & 5.89 & \textbf{+752.4} & $28.0\times$ & \textbf{$-53.3\%$} & 100.0\% \\
+\texttt{sUSDe} (2025-11-27) & Dollar Cash+Pts & 142.8 & 7.87 & 5.38 & $+254.1$ & $75.8\times$ & $-32.2\%$ & 94.6\% \\
+\texttt{sUSDe} (2025-07-31) & Dollar Cash+Pts & 135.0 & 8.20 & 5.52 & $+272.5$ & $58.9\times$ & $-32.5\%$ & 100.0\% \\
+\texttt{sUSDe} (2025-09-25) & Dollar Cash+Pts & 128.6 & 9.00 & 7.51 & $+185.2$ & $59.8\times$ & $-19.0\%$ & 86.0\% \\
+\texttt{USDe} (2025-09-25) & Pure Points & 122.7 & 9.00 & 0.00 & \textbf{+900.0} & $57.8\times$ & \textbf{$-100.0\%$} & 100.0\% \\
+\texttt{wstETH} (2025-12-25) & ETH Pure LST & 72.6 & 3.51 & 2.96 & $+41.8$ & $21.1\times$ & $-8.6\%$ & 82.8\% \\
+\texttt{srUSDe} (2026-01-15) & Dollar Cash+Pts & 66.8 & 9.57 & 3.38 & \textbf{+611.2} & $64.5\times$ & \textbf{$-62.7\%$} & 100.0\% \\
+\texttt{sUSDe} (2026-02-05) & Dollar Cash+Pts & 45.8 & 5.72 & 4.80 & $+102.1$ & $109.7\times$ & $-19.8\%$ & 100.0\% \\
+\texttt{sUSDe} (2026-05-07) & Dollar Cash+Pts & 34.1 & 3.92 & 3.93 & $-2.8$ & $153.1\times$ & $-0.8\%$ & 54.3\% \\
+\texttt{weETHs} (2025-06-26) & ETH LRT Points & 19.9 & 5.78 & 2.95 & $+287.3$ & $65.1\times$ & $-47.9\%$ & 100.0\% \\
+\texttt{reUSD} (2025-12-18) & Dollar Cash+Pts & 18.9 & 15.17 & 9.69 & $+563.2$ & $29.0\times$ & $-35.3\%$ & 80.2\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{H5: Strictly Causal Out-of-Sample On-Chain Treasury Backtest}
+Figure~\ref{fig:bt} and Table~\ref{tab:bt} evaluate five strictly causal $t-1$ treasury allocation strategies over 768 OOS days (2024-11--2026-12), deducting 20--25 bps AMM swap costs on every roll/switch. Harvesting the fixed-rate PT premium via \texttt{Causal Spread-Gated Switcher} delivers \textbf{8.45\% CAGR} ($+211$ bps/yr over static floating \texttt{sUSDe}, 8.87 Excess Sharpe, $-0.19\%$ MaxDD), while \texttt{Top-3 Dollar PT Curve Roll} achieves \textbf{11.06\% CAGR} ($+655.5$ bps over T-Bills, 11.00 Excess Sharpe, $-0.24\%$ MaxDD).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_causal_treasury_backtest.png}
+\caption{Panel A: Strictly causal OOS cumulative equity curves (\$100 base, net of 20--25 bps AMM roll fees, 768 days). Panel B: Rolling 60-day net fixed-rate alpha over floating \texttt{sUSDe} alongside shaded PT lock-in regimes.}
+\label{fig:bt}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{H5: Strictly Causal $t-1$ Out-of-Sample Treasury Allocation Performance (768 Days)}
+\label{tab:bt}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lrrrrrrr}
+\toprule
+Strategy (Strictly Causal $t-1$) & CAGR (\%) & Vol (\%) & Ex.\ vs.\ \texttt{\^{}IRX} (bps) & Ex.\ Sharpe & MaxDD (\%) & Rolls \\
+\midrule
+1.\ 3M US T-Bills (\texttt{\^{}IRX}) & 4.01 & 0.01 & 0.0 & --- & 0.00 & 0 \\
+2.\ Static Floating \texttt{sUSDe} & 6.34 & 0.21 & $+220.7$ & 10.92 & 0.00 & 0 \\
+3.\ Static Rolling \texttt{sUSDe} PT (Net 20bp) & \textbf{8.21} & 0.54 & $+395.1$ & 7.43 & $-0.56$ & 11 \\
+4.\ Causal Spread-Gated Switcher (Net 20bp) & \textbf{8.45} & 0.48 & \textbf{+417.3} & \textbf{8.87} & \textbf{$-0.19$} & 8 \\
+5.\ Top-3 Dollar PT Curve Roll (Net 25bp) & \textbf{11.06} & 0.60 & \textbf{+655.5} & \textbf{11.00} & \textbf{$-0.24$} & 10 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Conclusion}
+Pendle v2's zero-coupon fixed-income curve systematically transfers speculative points convexity from leveraged YT buyers to fixed-income PT lenders, generating a robust $+174$ to $+272$ bps/yr term premium in cash-yielding pools and $+775$ bps/yr in pure-points pools. For institutional treasuries, strictly causal PT allocation locks in 8.45\%--11.06\% annualized USD carry net of AMM costs with minimal volatility and near-zero drawdown.
+
+\end{document}

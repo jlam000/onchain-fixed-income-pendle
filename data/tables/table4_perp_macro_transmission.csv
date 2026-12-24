@@ -1,0 +1,4 @@
+curve_series,n_days,beta_btc_fund,t_btc_fund_hac14,beta_irx,t_irx_hac14,r2_level,granger_fund_to_pt_f5,granger_fund_to_pt_p5,granger_pt_to_fund_f5,granger_pt_to_fund_p5
+sUSDe Implied Fixed APY (TVL-Weighted),772,0.439,5.12,8.257,6.14,0.557,2.46,0.032087587198578515,0.54,0.7451674285524161
+All Dollar Cash+Points Implied APY (TVL-Weighted),772,0.43,6.94,6.153,5.93,0.637,1.87,0.09788211606787044,0.74,0.596682805196779
+wstETH Implied Fixed APY (TVL-Weighted),1360,-0.006,-2.56,0.947,18.1,0.763,0.4,0.8460480546277134,0.87,0.4976396582584409

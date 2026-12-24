@@ -1,0 +1,25 @@
+cohort,regime,peak_tvl_m,n_obs,med_pt_locked_apy_pct,med_realized_float_apy_pct,pt_term_prem_bps,med_yt_leverage_x,med_yt_cash_ret_pct,pct_days_yt_cash_negative
+sUSDe (2025-05-29),Dollar_Cash_Plus_Points,160.1,182,14.04,5.89,752.4,28.0,-53.3,100.0
+sUSDe (2025-11-27),Dollar_Cash_Plus_Points,142.8,112,7.87,5.38,254.1,75.8,-32.2,94.6
+sUSDe (2025-07-31),Dollar_Cash_Plus_Points,135.0,114,8.2,5.52,272.5,58.9,-32.5,100.0
+sUSDe (2025-09-25),Dollar_Cash_Plus_Points,128.6,121,9.0,7.51,185.2,59.8,-19.0,86.0
+USDe (2025-09-25),Pure_Points_Dollar,122.7,121,9.0,0.0,900.0,57.8,-100.0,100.0
+wstETH (2025-12-25),ETH_LST_Pure_wstETH,72.6,981,3.51,2.96,41.8,21.1,-8.6,82.8
+srUSDe (2026-01-15),Dollar_Cash_Plus_Points,66.8,83,9.57,3.38,611.2,64.5,-62.7,100.0
+sUSDe (2026-02-05),Dollar_Cash_Plus_Points,45.8,89,5.72,4.8,102.1,109.7,-19.8,100.0
+sUSDe (2026-05-07),Dollar_Cash_Plus_Points,34.1,105,3.92,3.93,-2.8,153.1,-0.8,54.3
+USDe (2025-11-27),Pure_Points_Dollar,29.7,93,7.14,0.0,714.4,86.9,-100.0,100.0
+USR (2025-09-04),Pure_Points_Dollar,27.9,100,8.33,0.0,833.3,75.7,-100.0,100.0
+srUSDe (2026-04-02),Dollar_Cash_Plus_Points,25.7,80,5.78,2.79,294.2,117.1,-51.7,100.0
+USR (2025-12-04),Pure_Points_Dollar,21.3,93,6.51,0.0,651.0,85.4,-100.0,100.0
+weETHs (2025-06-26),ETH_LRT_Points,19.9,170,5.78,2.95,287.3,65.1,-47.9,100.0
+reUSD (2025-12-18),Dollar_Cash_Plus_Points,18.9,162,15.17,9.69,563.2,29.0,-35.3,80.2
+reUSD (2026-06-25),Dollar_Cash_Plus_Points,17.5,184,9.29,6.8,249.3,44.5,-26.3,100.0
+weETH (2025-06-26),ETH_LRT_Points,16.2,217,3.72,3.44,33.5,80.2,-8.2,80.6
+wstETH (2026-06-25),ETH_LST_Pure_wstETH,14.0,190,2.49,2.53,-2.8,137.8,0.7,42.1
+reUSD (2026-12-10),Dollar_Cash_Plus_Points,14.0,169,10.99,7.33,369.7,35.5,-31.5,100.0
+sUSDe (2026-08-13),Dollar_Cash_Plus_Points,12.8,102,4.29,3.99,26.0,127.4,-9.8,80.4
+srUSDe (2026-06-25),Dollar_Cash_Plus_Points,12.6,86,4.58,3.3,122.5,150.3,-27.2,100.0
+siUSD (2025-10-09),Dollar_Cash_Plus_Points,12.5,65,14.65,8.59,609.5,57.5,-40.2,100.0
+USDe (2025-07-31),Pure_Points_Dollar,12.3,141,8.02,0.0,802.0,54.4,-100.0,100.0
+sUSDS (2026-11-26),Dollar_Cash_Plus_Points,10.1,181,5.01,3.74,128.5,74.0,-24.5,90.1

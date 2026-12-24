@@ -1,0 +1,8 @@
+cohort,horizon,n_obs,n_markets,alpha_pct,beta_imp,se_beta_cl,t_beta_ne_1,r2,mean_term_prem_bps,t_tp_hac14,p_tp_hac14,pct_pt_beats_float
+All Cash-Yielding Markets,Hold-to-Maturity,5284,30,0.93,0.594,0.008,-51.7,0.779,173.7,13.13,2.2293593933628916e-39,86.7
+Dollar Cash+Points (sUSDe/reUSD/srUSDe),Hold-to-Maturity,2612,22,1.43,0.562,0.011,-40.87,0.661,272.0,8.22,2.085555390785648e-16,88.0
+Flagship sUSDe Cohorts Only,Hold-to-Maturity,919,8,3.57,0.247,0.009,-84.95,0.599,248.4,4.95,7.440889266053647e-07,80.4
+ETH Pure Staking (wstETH),Hold-to-Maturity,1171,2,1.76,0.349,0.026,-24.83,0.626,37.3,9.19,3.8869847332441234e-20,82.3
+ETH Restaking LRTs (weETH/weETHs),Hold-to-Maturity,1501,6,2.8,0.029,0.006,-171.4,0.013,108.9,7.9,2.8614946658145433e-15,87.9
+All Cash-Yielding Markets,30d Rolling Forward,6521,42,0.53,0.717,0.008,-36.69,0.829,122.4,8.44,3.285881518835831e-17,72.3
+Dollar Cash+Points (sUSDe/reUSD/siUSD),30d Rolling Forward,2701,33,0.37,0.737,0.01,-25.49,0.756,222.0,7.86,3.75712132445989e-15,85.0

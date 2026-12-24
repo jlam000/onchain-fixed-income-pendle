@@ -1,0 +1,10 @@
+specification,fe_structure,n_obs,regressor,coef,se_date_cl,t_stat,p_val,within_r2
+"Spec A: Spread (Imp - Und, bps) [Cash Pools]",Market + Date FE,7545,dtm_yr,38.7,333.52,0.12,0.9076270891042739,0.084
+"Spec A: Spread (Imp - Und, bps) [Cash Pools]",Market + Date FE,7545,dtm_x_dollar,-643.59,56.5,-11.39,4.610764157812904e-30,0.084
+"Spec A: Spread (Imp - Und, bps) [Cash Pools]",Market + Date FE,7545,log_tvl,-10.5,2.96,-3.55,0.0003844721109625891,0.084
+Spec B: Dollar Implied APY (%) vs Perp Funding & IRX,Market FE,3510,dtm_yr,-0.6,0.66,-0.91,0.3639221221889567,0.1025
+Spec B: Dollar Implied APY (%) vs Perp Funding & IRX,Market FE,3510,log_tvl,0.22,0.05,4.23,2.3081372521108312e-05,0.1025
+Spec B: Dollar Implied APY (%) vs Perp Funding & IRX,Market FE,3510,btc_fund_7d_ma,0.2,0.02,12.99,1.332723928486399e-38,0.1025
+Spec B: Dollar Implied APY (%) vs Perp Funding & IRX,Market FE,3510,irx_yield_pct,0.87,0.42,2.04,0.04130996874262415,0.1025
+Spec C: Pull-to-Par Daily Rate Vol |dImplied| (bps),Market + Date FE,8332,inv_sqrt_dtm,129.9,48.7,2.67,0.007643242366812785,0.0156
+Spec C: Pull-to-Par Daily Rate Vol |dImplied| (bps),Market + Date FE,8332,log_tvl,-6.5,1.55,-4.19,2.8348918294447065e-05,0.0156

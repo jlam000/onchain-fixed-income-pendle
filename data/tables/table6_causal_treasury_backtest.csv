@@ -1,0 +1,6 @@
+strategy,n_days,cagr_pct,ann_vol_pct,excess_vs_irx_bps,excess_sharpe,max_dd_pct,pct_days_beat_float,rolls_or_switches,notes
+1. 3M US T-Bills (^IRX),768,4.01,0.01,0.0,,0.0,17.2,0,Risk-free USD benchmark
+2. Static Floating sUSDe,768,6.34,0.21,220.7,10.92,0.0,0.0,0,Continuous floating underlying carry
+3. Static Rolling sUSDe PT (Net 20bp),768,8.21,0.54,395.1,7.43,-0.56,69.9,11,"Always lock deepest sUSDe PT, roll @ DTM=7d"
+4. Causal Spread-Gated Switcher (Net 20bp),768,8.45,0.48,417.3,8.87,-0.19,64.2,8,Lock PT if t-1 spread >= +100bp (84.1% days in PT)
+5. Top-3 Dollar PT Curve Roll (Net 25bp),768,11.06,0.6,655.5,11.0,-0.24,92.1,10,Causal best-yield among top-3 TVL Dollar PTs
